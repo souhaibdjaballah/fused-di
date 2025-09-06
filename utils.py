@@ -1,0 +1,40 @@
+import numpy as np
+import cv2
+import torch
+import random
+import os
+from skimage import restoration
+
+
+# Reproducibility
+def seed_everything(seed):
+    random.seed(seed)
+    os.environ['PYTHONHASHSEED'] = str(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+
+
+# Denoising
+def tvd(img, weight=0.1):
+    return restoration.denoise_tv_chambolle(img, weight=weight, channel_axis=None)
+
+def nl_means(img, h=10):
+    pu = np.uint8(255 * (img - img.min())/(img.max() - img.min()))
+    dn = cv2.fastNlMeansDenoising(pu, None, h, 7, 21)
+    return dn.astype(np.float32)/255*(img.max() - img.min()) + img.min()
+
+def preprocess(img):
+    return nl_means(tvd(img))
+
+# Fuse difference images
+def compute_lrn(i1, i2, a=0.7, b=0.2, g=0.1):
+    eps = 1e-3
+    dlr  = np.abs(np.log((i1+1)/(i2+1)))
+    dlr  = (dlr - dlr.min())/(dlr.max() - dlr.min())
+    dr   = (np.maximum(i1,i2)+eps)/(np.minimum(i1,i2)+eps)
+    dr   = (dr - dr.min())/(dr.max() - dr.min())
+    dnor = (np.maximum(i1,i2)-np.minimum(i1,i2))/(np.maximum(i1,i2)+np.minimum(i1,i2)+eps)
+    return a*dlr + b*dr + g*dnor
