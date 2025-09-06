@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 from skimage.filters import threshold_otsu
 
 from utils import (
-    seed_everything, preprocess, compute_lrn, tvd, postprocess
+    seed_everything, preprocess, compute_lrn, tvd, postprocess, print_results
 )
 
 seed = 3407
@@ -42,3 +42,9 @@ if __name__ == "__main__":
     plt.imshow(gt, 'gray')
     plt.axis('off')
     plt.show()
+
+    gt_mask = gt.astype(bool)
+    # Flatten and compute metrics
+    y_true = gt_mask.flatten()
+    y_pred = binary_clean.flatten()
+    print_results(y_true, y_pred)

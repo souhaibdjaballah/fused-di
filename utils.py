@@ -4,6 +4,7 @@ import torch
 import random
 import os
 from skimage import restoration, morphology
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
 
 
 # Reproducibility
@@ -41,3 +42,24 @@ def compute_lrn(i1, i2, a=0.7, b=0.2, g=0.1):
     dr   = (dr - dr.min())/(dr.max() - dr.min())
     dnor = (np.maximum(i1,i2)-np.minimum(i1,i2))/(np.maximum(i1,i2)+np.minimum(i1,i2)+eps)
     return a*dlr + b*dr + g*dnor
+
+# Measure and display results
+def print_results(y_true, y_pred):
+    acc = accuracy_score(y_true, y_pred) * 100
+    prec = precision_score(y_true, y_pred) * 100
+    rec = recall_score(y_true, y_pred) * 100
+    f1 = f1_score(y_true, y_pred) * 100
+
+    intersection = np.logical_and(y_true, y_pred).sum()
+    union = np.logical_or(y_true, y_pred).sum()
+    iou = (intersection / union * 100) if union > 0 else 0.0
+
+    cm = confusion_matrix(y_true, y_pred)
+
+    print(f"Accuracy:  {acc:.2f}%")
+    print(f"Precision: {prec:.2f}%")
+    print(f"Recall:    {rec:.2f}%")
+    print(f"F1 Score:  {f1:.2f}%")
+    print(f"IoU:       {iou:.2f}%")
+    print("Confusion Matrix:")
+    print(cm)
