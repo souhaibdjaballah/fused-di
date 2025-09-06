@@ -3,7 +3,7 @@ import cv2
 import torch
 import random
 import os
-from skimage import restoration
+from skimage import restoration, morphology
 
 
 # Reproducibility
@@ -28,6 +28,9 @@ def nl_means(img, h=10):
 
 def preprocess(img):
     return nl_means(tvd(img))
+
+def postprocess(img):
+    return morphology.remove_small_objects(img.astype(bool), min_size=50)
 
 # Fuse difference images
 def compute_lrn(i1, i2, a=0.7, b=0.2, g=0.1):
