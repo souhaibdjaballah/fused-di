@@ -34,13 +34,13 @@ def postprocess(img):
     return morphology.remove_small_objects(img.astype(bool), min_size=50)
 
 # Fuse difference images
-def compute_lrn(i1, i2, a=0.7, b=0.2, g=0.1):
-    eps = 1e-3
-    dlr  = np.abs(np.log((i1+1)/(i2+1)))
-    dlr  = (dlr - dlr.min())/(dlr.max() - dlr.min())
-    dr   = (np.maximum(i1,i2)+eps)/(np.minimum(i1,i2)+eps)
-    dr   = (dr - dr.min())/(dr.max() - dr.min())
-    dnor = (np.maximum(i1,i2)-np.minimum(i1,i2))/(np.maximum(i1,i2)+np.minimum(i1,i2)+eps)
+def compute_lrn(img1, img2, a=0.7, b=0.2, g=0.1):
+    eps = 0.001
+    dlr = np.abs(np.log((img1+1)/(img2+1)))
+    dlr = (dlr - dlr.min())/(dlr.max() - dlr.min())
+    dr = (np.maximum(img1,img2)+eps)/(np.minimum(img1,img2)+eps)
+    dr = (dr - dr.min())/(dr.max() - dr.min())
+    dnor = (np.maximum(img1,img2)-np.minimum(img1,img2))/(np.maximum(img1,img2)+np.minimum(img1,img2)+eps)
     return a*dlr + b*dr + g*dnor
 
 # Measure and display results

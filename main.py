@@ -4,8 +4,9 @@ import matplotlib.pyplot as plt
 from skimage.filters import threshold_otsu
 from sklearn.ensemble import RandomForestClassifier
 
+from anisotropic_diffusion import anisodiff as srad
 from utils import (
-    seed_everything, preprocess, compute_lrn, tvd, postprocess, print_results
+    seed_everything, preprocess, compute_lrn, postprocess, print_results
 )
 
 seed = 3407
@@ -18,15 +19,15 @@ if __name__ == "__main__":
     img2 = io.imread(data_path + 'Yellow_River_2.bmp').astype(np.float32)
     gt = io.imread(data_path + 'Yellow_River_gt.bmp').astype(np.uint8)
 
-    img1_proc = preprocess(img1)
-    img2_proc = preprocess(img2)
+    # img1_proc = preprocess(img1)
+    # img2_proc = preprocess(img2)
+    img1_proc = srad(img1)
+    img2_proc = srad(img2)
 
     # Compute fused difference image
     diff_img = compute_lrn(img1_proc, img2_proc)
-    if diff_img.ndim > 2:
-        diff_img = diff_img.mean(axis=-1)
 
-    diff_img = tvd(diff_img)
+    # diff_img = tvd(diff_img)
 
     # Binary mask with Otsu Threshold
     th = threshold_otsu(diff_img)
