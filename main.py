@@ -32,7 +32,7 @@ if __name__ == "__main__":
     diff_img = compute_lrn(img1_proc, img2_proc)
 
     # diff_img = tvd(diff_img)
-    # diff_img = srad(diff_img)
+    diff_img = srad(diff_img)
 
     # Fuzzy C-Mean (FCM)
     h, w = diff_img.shape
