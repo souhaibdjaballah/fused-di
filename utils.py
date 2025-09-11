@@ -35,8 +35,8 @@ def postprocess(img):
 
 # Fuse difference images
 def compute_lrn(img1, img2, a=0.7, b=0.2, g=0.1):
-    eps = 0.001
-    dlr = np.abs(np.log((img1+1)/(img2+1)))
+    eps = 0.00001
+    dlr = np.abs(np.log((img1+eps)/(img2+eps)))
     dlr = (dlr - dlr.min())/(dlr.max() - dlr.min())
     dr = (np.maximum(img1,img2)+eps)/(np.minimum(img1,img2)+eps)
     dr = (dr - dr.min())/(dr.max() - dr.min())
